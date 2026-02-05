@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cannect Cuida — Triagem (Especialista vs Generalista/MFC)</title>
+  <style>
+    :root{
+      --bg:#f7f9fc;
+      --surface:#ffffff;
+      --surface2:#f1f5f9;
+      --border:#e2e8f0;
+      --text:#0f172a;
+      --muted:#475569;
+
+      --brand:#0ea5e9;
+      --brand2:#0284c7;
+
+      --ok:#16a34a;
+      --info:#0284c7;
+      --warn:#d97706;
+
+      --shadow:0 10px 30px rgba(2, 8, 23, .06);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+      background:linear-gradient(180deg,#f7f9fc,#eef2ff);
+      color:var(--text)
+    }
+    header{
+      padding:22px 16px;
+      border-bottom:1px solid var(--border);
+      position:sticky; top:0;
+      background:rgba(247,249,252,.92);
+      backdrop-filter: blur(8px);
+      z-index:10
+    }
+    header h1{margin:0;font-size:18px}
+    header p{margin:6px 0 0; color:var(--muted); font-size:13px; line-height:1.4}
+
+    main{max-width:980px;margin:0 auto;padding:18px 16px 40px}
+    .grid{display:grid; grid-template-columns:1fr; gap:14px}
+    @media(min-width:920px){.grid{grid-template-columns:1.2fr .8fr}}
+
+    .card{
+      background:rgba(255,255,255,.92);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:14px;
+      box-shadow:var(--shadow)
+    }
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+
+    .btn{
+      border:1px solid var(--border);
+      background:var(--surface);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:900
+    }
+    .btn.primary{
+      background:rgba(14,165,233,.10);
+      border-color:rgba(14,165,233,.35)
+    }
+    .btn.primary.active{
+      background:rgba(14,165,233,.18);
+      border-color:rgba(14,165,233,.65);
+      box-shadow:0 0 0 3px rgba(14,165,233,.12) inset
+    }
+    .btn:focus{outline:none; box-shadow:0 0 0 3px rgba(2,132,199,.18)}
+
+    .divider{height:1px; background:var(--border); margin:12px 0}
+
+    .q{
+      padding:12px;
+      border:1px solid rgba(226,232,240,.9);
+      border-radius:14px;
+      margin:10px 0;
+      background:linear-gradient(180deg,#ffffff,#fbfdff)
+    }
+    .q strong{font-size:14px}
+    .hint{color:var(--muted); font-size:12px; line-height:1.35; margin-top:6px}
+    .answers{margin-top:10px; display:flex; gap:8px; flex-wrap:wrap}
+    .pill{
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:var(--surface);
+      cursor:pointer;
+      font-size:13px;
+      font-weight:800;
+      color:var(--text)
+    }
+    .pill.active{
+      border-color:rgba(14,165,233,.75);
+      background:rgba(14,165,233,.12)
+    }
+
+    .tag{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 10px; border-radius:999px;
+      font-size:12px; border:1px solid var(--border);
+      background:var(--surface2); color:var(--text);
+      font-weight:1000
+    }
+    .tag.ok{border-color:rgba(22,163,74,.35); background:rgba(34,197,94,.10)}
+    .tag.info{border-color:rgba(2,132,199,.35); background:rgba(96,165,250,.10)}
+    .tag.warn{border-color:rgba(217,119,6,.35); background:rgba(245,158,11,.10)}
+
+    .resultBox{
+      padding:14px;
+      border-radius:var(--radius);
+      border:1px solid var(--border);
+      background:linear-gradient(180deg,#ffffff,#f8fafc)
+    }
+    .resultTitle{display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .resultTitle h2{margin:0; font-size:16px}
+    .resultBox p{margin:10px 0 0; line-height:1.45}
+
+    .kpi{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px}
+    .k{padding:10px; border:1px solid var(--border); border-radius:14px; background:#fff}
+    .n{font-size:18px; font-weight:1000}
+    .t{font-size:12px; color:var(--muted)}
+
+    pre{white-space:pre-wrap; word-break:break-word; margin:0}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; font-size:12px}
+    .small{font-size:12px; color:var(--muted); line-height:1.45}
+  </style>
+</head>
+
+<body>
+<header>
+  <h1>Cannect Cuida — Triagem (Dor/Fibromialgia • Saúde Mental)</h1>
+  <p>
+    Triagem para pacientes <strong>crônicos</strong>, com objetivo único de direcionar agendamento:
+    <strong>ESPECIALISTA</strong> ou <strong>GENERALISTA/MFC</strong>.
+  </p>
+</header>
+
+<main>
+  <div class="grid">
+
+    <section class="card">
+      <h2>1) Escolha o fluxo</h2>
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn primary" id="btnDor" aria-pressed="false">Dor / Fibromialgia</button>
+        <button class="btn primary" id="btnSM" aria-pressed="false">Saúde mental</button>
+        <button class="btn" id="btnReset">Zerar respostas</button>
+      </div>
+      <div class="small">
+        Faça as perguntas no WhatsApp e marque as respostas. No final, clique em <strong>Gerar recomendação</strong>.
+      </div>
+
+      <div class="divider"></div>
+      <div id="flowContainer"></div>
+
+      <div class="divider"></div>
+      <div class="row">
+        <button class="btn primary" id="btnEvaluate">Gerar recomendação</button>
+        <button class="btn" id="btnCopy">Copiar resumo</button>
+      </div>
+
+      <div class="divider"></div>
+      <div class="small">
+        <strong>Regra (2 saídas apenas):</strong>
+        <ul>
+          <li><strong>ESPECIALISTA</strong> se houver <strong>refratariedade</strong> e/ou <strong>alta complexidade</strong> e/ou <strong>alto impacto funcional</strong>.</li>
+          <li><strong>GENERALISTA/MFC</strong> nos demais casos, para organizar investigação inicial e plano estruturado.</li>
+        </ul>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="resultBox">
+        <div class="resultTitle">
+          <h2>2) Resultado</h2>
+          <span class="tag info" id="resultTag">Aguardando</span>
+        </div>
+        <p id="resultText">Selecione um fluxo, responda e clique em <strong>Gerar recomendação</strong>.</p>
+
+        <div class="kpi">
+          <div class="k">
+            <div class="n" id="kComplex">0</div>
+            <div class="t">Complexidade</div>
+          </div>
+          <div class="k">
+            <div class="n" id="kImpact">0</div>
+            <div class="t">Impacto funcional</div>
+          </div>
+          <div class="k">
+            <div class="n" id="kRefrac">0</div>
+            <div class="t">Refratariedade</div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="small">
+          <strong>Resumo copiável (CRM/WhatsApp interno):</strong>
+          <pre class="mono" id="summary">—</pre>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+</main>
+
+<script>
+  const flows = {
+    dor: {
+      title: "Dor / Fibromialgia",
+      intro: "4–5 perguntas rápidas para direcionar GENERALISTA/MFC vs ESPECIALISTA.",
+      questions: [
+        {
+          id: "dor1",
+          text: "A dor limita bastante sua rotina (trabalho/atividades diárias/sono) na maior parte dos dias?",
+          hint: "Impacto alto puxa para ESPECIALISTA.",
+          options: [
+            {label:"Não", score:{complex:0, impact:0, refrac:0}},
+            {label:"Sim", score:{complex:1, impact:3, refrac:0}}
+          ]
+        },
+        {
+          id: "dor2",
+          text: "A dor é difusa (vários pontos do corpo) há mais de 3 meses, com cansaço e sono não reparador?",
+          hint: "Sugere fenótipo fibromiálgico/dor nociplástica (pode começar com GENERALISTA/MFC se pouco investigado).",
+          options: [
+            {label:"Não", score:{complex:0, impact:0, refrac:0}},
+            {label:"Sim", score:{complex:2, impact:1, refrac:0}}
+          ]
+        },
+        {
+          id: "dor3",
+          text: "Você tem rigidez ao acordar por mais de 45 minutos, ou articulações inchadas com a dor?",
+          hint: "Suspeita inflamatória aumenta complexidade (puxa para ESPECIALISTA).",
+          options: [
+            {label:"Não", score:{complex:0, impact:0, refrac:0}},
+            {label:"Sim", score:{complex:3, impact:1, refrac:0}},
+            {label:"Não sei", score:{complex:1, impact:0, refrac:0}}
+          ]
+        },
+        {
+          id: "dor4",
+          text: "A dor parece 'nervo' (queimação/choque/formigamento) ou irradia com dormência?",
+          hint: "Aumenta complexidade (especialmente se refratário/impactante).",
+          options: [
+            {label:"Não", score:{complex:0, impact:0, refrac:0}},
+            {label:"Sim", score:{complex:2, impact:1, refrac:0}},
+            {label:"Não sei", score:{complex:1, impact:0, refrac:0}}
+          ]
+        },
+        {
+          id: "dor5",
+          text: "Você já tentou um tratamento bem feito por pelo menos 6 semanas e não melhorou?",
+          hint: "Refratariedade puxa para ESPECIALISTA.",
+          options: [
+            {label:"Não / ainda não", score:{complex:0, impact:0, refrac:0}},
+            {label:"Sim", score:{complex:2, impact:0, refrac:3}},
+            {label:"Tentou, mas não foi bem estruturado", score:{complex:1, impact:0, refrac:1}}
+          ]
+        }
+      ]
+    },
+
+    sm: {
+      title: "Saúde mental",
+      intro: "4–5 perguntas rápidas para direcionar GENERALISTA/MFC vs ESPECIALISTA.",
+      questions: [
+        {
+          id: "sm1",
+          text: "Os sintomas atrapalham bastante sua rotina (trabalho/estudo, relações, autocuidado ou sono) na maior parte dos dias?",
+          hint: "Impacto alto puxa para ESPECIALISTA.",
+          options: [
+            {label:"Não", score:{complex:0, impact:0, refrac:0}},
+            {label:"Sim", score:{complex:1, impact:3, refrac:0}}
+          ]
+        },
+        {
+          id: "sm2",
+          text: "Você já fez tratamento anterior (remédio e/ou terapia) e mesmo assim segue mal ou teve recaídas frequentes?",
+          hint: "Refratariedade/recorrência puxa para ESPECIALISTA.",
+          options: [
+            {label:"Não, é a primeira vez", score:{complex:0, impact:0, refrac:0}},
+            {label:"Sim, já tratou e não resolveu/recaiu", score:{complex:2, impact:0, refrac:3}},
+            {label:"Já tratou e melhorou, mas voltou agora", score:{complex:1, impact:0, refrac:1}}
+          ]
+        },
+        {
+          id: "sm3",
+          text: "O sono está muito ruim (insônia ou despertares frequentes) há mais de 2 semanas?",
+          hint: "Aumenta impacto funcional.",
+          options: [
+            {label:"Não", score:{complex:0, impact:0, refrac:0}},
+            {label:"Sim", score:{complex:1, impact:2, refrac:0}}
+          ]
+        },
+        {
+          id: "sm4",
+          text: "Você tem crises de ansiedade/pânico que vêm de repente e te limitam?",
+          hint: "Aumenta complexidade se frequente/intenso.",
+          options: [
+            {label:"Não", score:{complex:0, impact:0, refrac:0}},
+            {label:"Sim", score:{complex:2, impact:1, refrac:0}},
+            {label:"Às vezes, leve", score:{complex:1, impact:0, refrac:0}}
+          ]
+        },
+        {
+          id: "sm5",
+          text: "Você usa álcool/drogas ou remédios para dormir/ansiedade com frequência para conseguir funcionar?",
+          hint: "Aumenta complexidade clínica.",
+          options: [
+            {label:"Não", score:{complex:0, impact:0, refrac:0}},
+            {label:"Sim", score:{complex:2, impact:1, refrac:0}},
+            {label:"Não sei", score:{complex:1, impact:0, refrac:0}}
+          ]
+        }
+      ]
+    }
+  };
+
+  let activeFlowKey = null;
+  const answers = {};
+
+  const flowContainer = document.getElementById('flowContainer');
+  const resultText = document.getElementById('resultText');
+  const resultTag = document.getElementById('resultTag');
+  const summaryEl = document.getElementById('summary');
+
+  const kComplex = document.getElementById('kComplex');
+  const kImpact = document.getElementById('kImpact');
+  const kRefrac = document.getElementById('kRefrac');
+
+  function setTag(kind, text){
+    resultTag.className = 'tag ' + kind;
+    resultTag.textContent = text;
+  }
+
+  function resetAll(){
+    for (const k in answers) delete answers[k];
+    renderFlow();
+    resultText.textContent = 'Selecione um fluxo, responda e clique em Gerar recomendação.';
+    summaryEl.textContent = '—';
+    setTag('info','Aguardando');
+    updateKpis();
+  }
+
+  function renderFlow(){
+    flowContainer.innerHTML = '';
+    if(!activeFlowKey){
+      flowContainer.innerHTML = `<div class="small">Escolha um fluxo acima.</div>`;
+      return;
+    }
+    const flow = flows[activeFlowKey];
+
+    const header = document.createElement('div');
+    header.className = 'q';
+    header.innerHTML = `
+      <div><strong>${flow.title}</strong></div>
+      <div class="hint">${flow.intro}</div>
+    `;
+    flowContainer.appendChild(header);
+
+    flow.questions.forEach((q, qi) => {
+      const el = document.createElement('div');
+      el.className = 'q';
+
+      const selectedIndex = answers[q.id];
+      el.innerHTML = `
+        <div><strong>${qi+1}. ${q.text}</strong></div>
+        <div class="hint">${q.hint}</div>
+        <div class="answers" role="group" aria-label="${q.text}"></div>
+      `;
+
+      const ansWrap = el.querySelector('.answers');
+      q.options.forEach((opt, oi) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pill' + (selectedIndex === oi ? ' active' : '');
+        b.textContent = opt.label;
+        b.addEventListener('click', () => {
+          answers[q.id] = oi;
+          renderFlow();
+          updateKpis();
+        });
+        ansWrap.appendChild(b);
+      });
+
+      flowContainer.appendChild(el);
+    });
+  }
+
+  function scoreNow(){
+    if(!activeFlowKey) return {complex:0, impact:0, refrac:0, missing:0, total:0, detail:[]};
+    const flow = flows[activeFlowKey];
+    let complex=0, impact=0, refrac=0, missing=0;
+    const detail=[];
+
+    flow.questions.forEach(q => {
+      const idx = answers[q.id];
+      if(idx === undefined){
+        missing += 1;
+        return;
+      }
+      const s = q.options[idx].score;
+      complex += s.complex || 0;
+      impact += s.impact || 0;
+      refrac += s.refrac || 0;
+      detail.push({label:q.text, a:q.options[idx].label});
+    });
+
+    return {complex, impact, refrac, missing, total: flow.questions.length, detail};
+  }
+
+  function updateKpis(){
+    const s = scoreNow();
+    kComplex.textContent = s.complex;
+    kImpact.textContent = s.impact;
+    kRefrac.textContent = s.refrac;
+  }
+
+  function buildSummary(sc, recommendation){
+    const flow = flows[activeFlowKey];
+    const bullets = sc.detail.map(d => `- ${d.label}: ${d.a}`).join('\n');
+    const missingText = sc.missing ? `\n\nPerguntas em branco: ${sc.missing}/${sc.total}` : '';
+    return (
+`Fluxo: ${flow.title}
+Resultado: ${recommendation.title}
+Critérios: complexidade=${sc.complex} | impacto=${sc.impact} | refratariedade=${sc.refrac}
+
+Respostas:
+${bullets}${missingText}`
+    );
+  }
+
+  function evaluate(){
+    if(!activeFlowKey){
+      setTag('warn','Selecione um fluxo');
+      resultText.textContent = 'Antes de gerar recomendação, selecione um fluxo.';
+      return;
+    }
+
+    const sc = scoreNow();
+    const incomplete = sc.missing >= Math.ceil(sc.total/2);
+
+    // APENAS 2 saídas
+    const specialist =
+      (sc.refrac >= 3) ||
+      (sc.impact >= 3 && sc.complex >= 2) ||
+      (sc.complex >= 5) ||
+      (sc.impact >= 5);
+
+    let rec;
+    if(specialist){
+      rec = {
+        kind: incomplete ? 'warn' : 'info',
+        title: 'ESPECIALISTA',
+        text: 'Pelos critérios marcados, este caso tende a se beneficiar de avaliação com especialista.'
+      };
+    } else {
+      rec = {
+        kind: incomplete ? 'info' : 'ok',
+        title: 'GENERALISTA/MFC',
+        text: 'Pelos critérios marcados, um generalista/MFC costuma ser o melhor primeiro passo para organizar investigação e plano inicial.'
+      };
+    }
+
+    if(incomplete){
+      rec.text += ' Observação: muitas respostas ficaram em branco; recomendação com menor confiança.';
+    }
+
+    setTag(rec.kind, rec.title);
+    resultText.textContent = rec.text;
+
+    summaryEl.textContent = buildSummary(sc, rec);
+  }
+
+  async function copySummary(){
+    const txt = summaryEl.textContent || '';
+    if(!txt || txt === '—'){
+      alert('Gere a recomendação antes de copiar.');
+      return;
+    }
+    try{
+      await navigator.clipboard.writeText(txt);
+      alert('Resumo copiado!');
+    } catch(e){
+      alert('Não consegui copiar automaticamente. Selecione o texto e copie manualmente.');
+    }
+  }
+
+  document.getElementById('btnDor').addEventListener('click', () => {
+    activeFlowKey = 'dor';
+    document.getElementById('btnDor').classList.add('active');
+    document.getElementById('btnSM').classList.remove('active');
+    document.getElementById('btnDor').setAttribute('aria-pressed','true');
+    document.getElementById('btnSM').setAttribute('aria-pressed','false');
+    renderFlow();
+    setTag('info','Fluxo: Dor');
+    resultText.textContent = 'Responda às perguntas e clique em Gerar recomendação.';
+    summaryEl.textContent = '—';
+    updateKpis();
+  });
+
+  document.getElementById('btnSM').addEventListener('click', () => {
+    activeFlowKey = 'sm';
+    document.getElementById('btnSM').classList.add('active');
+    document.getElementById('btnDor').classList.remove('active');
+    document.getElementById('btnSM').setAttribute('aria-pressed','true');
+    document.getElementById('btnDor').setAttribute('aria-pressed','false');
+    renderFlow();
+    setTag('info','Fluxo: Saúde mental');
+    resultText.textContent = 'Responda às perguntas e clique em Gerar recomendação.';
+    summaryEl.textContent = '—';
+    updateKpis();
+  });
+
+  document.getElementById('btnReset').addEventListener('click', resetAll);
+  document.getElementById('btnEvaluate').addEventListener('click', evaluate);
+  document.getElementById('btnCopy').addEventListener('click', copySummary);
+
+  resetAll();
+</script>
+</body>
+</html>
